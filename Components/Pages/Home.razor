@@ -1,0 +1,88 @@
+﻿@page "/"
+@using Desktop_Assistant.Services
+@using System.Diagnostics
+@inject ChatService ChatService
+
+
+@using Microsoft.SemanticKernel.ChatCompletion
+
+<div class="chat-container">
+    <div class="chat-header">
+    <h2>⚡ Desktop AI Assistant</h2>        
+    </div>
+
+    <div class="chat-window">
+        @foreach (var msg in messages)
+        {
+            <div class="message @(msg.Role == "User" ? "user" : "ai")">
+                <div class="role">@msg.Role</div>
+                @if (msg.Content.Contains("```"))
+                {
+                    <CodeHighlight>
+                        @msg.Content
+                    </CodeHighlight>
+
+                }
+                else
+                {
+                    <div class="content">@msg.Content</div>
+                }
+
+            </div>
+        }
+    </div>
+
+
+    <div class="chat-input">
+
+        <textarea placeholder="Describe your PowerShell task..." rows="3" @bind="userInput"></textarea>
+        <button @onclick="SendMessage">
+            ➤
+        </button>
+
+    </div>
+</div>
+@code {
+    string userInput = "";
+    List<Message> messages = new();
+
+   
+
+
+    protected override void OnInitialized()
+    {
+        messages.Add(new Message { Role = "AI", Content = "Welcome! Describe your PowerShell task." });
+    }
+
+    async Task SendMessage()
+    {
+        Debug.WriteLine("[UI] SendMessage started");
+        Debug.WriteLine(userInput);
+        try
+        {
+            Debug.WriteLine($"[UI] SendMessage triggered with input: {userInput}");
+
+            if (string.IsNullOrWhiteSpace(userInput)) return;
+
+            messages.Add(new Message { Role = "User", Content = userInput });
+
+            var reply = await ChatService.GetResponseAsync(userInput);
+
+            Debug.WriteLine($"[UI] Received reply: {reply}");
+
+            messages.Add(new Message { Role = "AI", Content = reply });
+
+            userInput = "";
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[UI] Exception: {ex}");
+            messages.Add(new Message { Role = "AI", Content = $"⚠️ Error: {ex.Message}" });
+        }
+    }
+    public class Message
+    {
+        public string Role { get; set; }
+        public string Content { get; set; }
+    }
+}
