@@ -2,16 +2,64 @@
 @using Desktop_Assistant.Services
 @using System.Diagnostics
 @inject ChatService ChatService
-
-
 @using Microsoft.SemanticKernel.ChatCompletion
+@inject IJSRuntime JSRuntime
 
 <div class="chat-container">
     <div class="chat-header">
-    <h2>⚡ Desktop AI Assistant</h2>        
+        <h2>
+            <svg class="ai-logo" width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#00d9ff;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+                        <feMerge>
+                            <feMergeNode in="coloredBlur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Outer ring -->
+                <circle cx="50" cy="50" r="45" stroke="url(#logoGradient)" stroke-width="3" fill="none" opacity="0.3" />
+                <circle cx="50" cy="50" r="38" stroke="url(#logoGradient)" stroke-width="2" fill="none" opacity="0.5" />
+
+                <!-- Neural network nodes -->
+                <circle cx="50" cy="20" r="6" fill="url(#logoGradient)" filter="url(#glow)" />
+                <circle cx="80" cy="50" r="6" fill="url(#logoGradient)" filter="url(#glow)" />
+                <circle cx="50" cy="80" r="6" fill="url(#logoGradient)" filter="url(#glow)" />
+                <circle cx="20" cy="50" r="6" fill="url(#logoGradient)" filter="url(#glow)" />
+
+                <!-- Center core -->
+                <circle cx="50" cy="50" r="12" fill="url(#logoGradient)" filter="url(#glow)" />
+
+                <!-- Connecting lines -->
+                <line x1="50" y1="20" x2="50" y2="38" stroke="url(#logoGradient)" stroke-width="2" opacity="0.6" />
+                <line x1="80" y1="50" x2="62" y2="50" stroke="url(#logoGradient)" stroke-width="2" opacity="0.6" />
+                <line x1="50" y1="80" x2="50" y2="62" stroke="url(#logoGradient)" stroke-width="2" opacity="0.6" />
+                <line x1="20" y1="50" x2="38" y2="50" stroke="url(#logoGradient)" stroke-width="2" opacity="0.6" />
+
+                <!-- Diagonal connections -->
+                <line x1="50" y1="20" x2="80" y2="50" stroke="url(#logoGradient)" stroke-width="1.5" opacity="0.3" />
+                <line x1="80" y1="50" x2="50" y2="80" stroke="url(#logoGradient)" stroke-width="1.5" opacity="0.3" />
+                <line x1="50" y1="80" x2="20" y2="50" stroke="url(#logoGradient)" stroke-width="1.5" opacity="0.3" />
+                <line x1="20" y1="50" x2="50" y2="20" stroke="url(#logoGradient)" stroke-width="1.5" opacity="0.3" />
+
+                <!-- Animated pulse effect -->
+                <circle cx="50" cy="50" r="12" fill="none" stroke="url(#logoGradient)" stroke-width="2" opacity="0.8">
+                    <animate attributeName="r" from="12" to="25" dur="2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.8" to="0" dur="2s" repeatCount="indefinite" />
+                </circle>
+            </svg>
+            IntelliShell
+        </h2>
     </div>
 
-    <div class="chat-window">
+    <div class="chat-window" @ref="chatWindow">
         @foreach (var msg in messages)
         {
             <div class="message @(msg.Role == "User" ? "user" : "ai")">
@@ -21,65 +69,209 @@
                     <CodeHighlight>
                         @msg.Content
                     </CodeHighlight>
-
                 }
                 else
                 {
                     <div class="content">@msg.Content</div>
                 }
+            </div>
+        }
 
+        @if (isTyping)
+        {
+            <div class="message ai">
+                <div class="role">AI</div>
+                <div class="content">
+                    <span class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </div>
             </div>
         }
     </div>
 
-
     <div class="chat-input">
-
-        <textarea placeholder="Describe your PowerShell task..." rows="3" @bind="userInput"></textarea>
-        <button @onclick="SendMessage">
-            ➤
+        <textarea placeholder="Describe your Task to automate the desktop.."
+                  rows="3"
+                  @bind="userInput"
+                  @onkeydown="HandleKeyPress"
+                  @ref="textareaRef"></textarea>
+        <button @onclick="SendMessage" disabled="@isTyping">
+            @if (isTyping)
+            {
+                <span class="spinner"></span>
+            }
+            else
+            {
+                <text>➤</text>
+            }
         </button>
-
     </div>
 </div>
+
+<style>
+    .chat-header h2 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .ai-logo {
+        filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+        animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    @@keyframes logoFloat {
+        0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-5px) rotate(5deg);
+        }
+    }
+
+    .typing-indicator {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: typing 1.4s infinite;
+        }
+
+            .typing-indicator span:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .typing-indicator span:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+    @@keyframes typing {
+        0%, 60%, 100% {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+
+        30% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    /* Responsive logo sizing */
+    @@media (max-width: 768px) {
+        .ai-logo {
+            width: 32px;
+            height: 32px;
+        }
+
+        .chat-header h2 {
+            gap: 0.75rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .ai-logo {
+            width: 28px;
+            height: 28px;
+        }
+
+        .chat-header h2 {
+            gap: 0.5rem;
+        }
+    }
+</style>
+
 @code {
     string userInput = "";
     List<Message> messages = new();
-
-   
-
+    bool isTyping = false;
+    ElementReference chatWindow;
+    ElementReference textareaRef;
 
     protected override void OnInitialized()
     {
-        messages.Add(new Message { Role = "AI", Content = "Welcome! Describe your PowerShell task." });
+        messages.Add(new Message { Role = "AI", Content = "Ready to automate like a pro? I’m your AI-powered scripting sidekick. Tell me what you need — I’ll write the PowerShell, run it, and show you the magic." });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("scrollToBottom");
+        }
+    }
+
+    async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await SendMessage();
+        }
     }
 
     async Task SendMessage()
     {
         Debug.WriteLine("[UI] SendMessage started");
         Debug.WriteLine(userInput);
+
         try
         {
             Debug.WriteLine($"[UI] SendMessage triggered with input: {userInput}");
-
             if (string.IsNullOrWhiteSpace(userInput)) return;
 
-            messages.Add(new Message { Role = "User", Content = userInput });
+            var currentInput = userInput;
+            messages.Add(new Message { Role = "User", Content = currentInput });
+            userInput = "";
+            isTyping = true;
+            StateHasChanged();
 
-            var reply = await ChatService.GetResponseAsync(userInput);
-
+            var reply = await ChatService.GetResponseAsync(currentInput);
             Debug.WriteLine($"[UI] Received reply: {reply}");
 
             messages.Add(new Message { Role = "AI", Content = reply });
-
-            userInput = "";
+            isTyping = false;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[UI] Exception: {ex}");
             messages.Add(new Message { Role = "AI", Content = $"⚠️ Error: {ex.Message}" });
+            isTyping = false;
+            StateHasChanged();
         }
     }
+
     public class Message
     {
         public string Role { get; set; }
