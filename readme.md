@@ -79,7 +79,7 @@ Contributions, bug reports, and feature requests are welcome. Please open issues
 
 ## Screenshots
 
-A product image/screenshot has been uploaded for the project ("IntelliShell" PNG). You can include or update it in the repo root or an `assets/` directory and reference it from the README.
+![IntellShell](https://github.com/prax78/Desktop_AI_Assistant/blob/master/intellishell.gif)
 
 ## License
 
