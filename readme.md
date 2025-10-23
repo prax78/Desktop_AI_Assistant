@@ -92,7 +92,4 @@ Contributions, bug reports, and feature requests are welcome. Please open issues
 This project is intended to be open-source. Choose a permissive license (for example, MIT) or other license that fits your goals. The specific license file will be added to the repository.
 ---
 
-If you want, I can also:
-- Add a short demo GIF or screenshot in the repo and reference it from the README
-- Add a configuration example in code showing how `GEMINI_API` is read by `Services/GeminiChatServices.cs`
 
