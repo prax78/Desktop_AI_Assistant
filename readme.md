@@ -27,7 +27,12 @@ Files of interest:
 - `Services/GeminiChatServices.cs` — LLM integration logic
 - `Services/ChatService.cs` — chat orchestration and prompt handling
 - `Plugins/ExecutePowerShellPlugin.cs` — executes PowerShell scripts locally
+- `FindUser.cs` — retrieves the current logged-in Windows user for display in the UI's user chat bubble
 - `MainPage.xaml(.cs)` and `Components` — UI and Blazor components
+
+## User personalization
+
+IntelliShell includes a simple personalization helper implemented in `FindUser.cs`. On Windows, this utility fetches the current logged-in user name so the UI can label the user's chat bubble with the local account name. This is intended for display convenience only and does not send or expose user credentials to external services.
 
 ## LLM API Key (Gemini Flash)
 
@@ -39,7 +44,8 @@ Recommended ways to set `GEMINI_API`:
   - `$env:GEMINI_API = "your_api_key_here"`
 - Windows (PowerShell, persistent):
   - `setx GEMINI_API "your_api_key_here"` (may require restarting your shell or IDE)
-
+- macOS / Linux (bash/zsh):
+  - `export GEMINI_API="your_api_key_here"`
 
 Do not commit API keys or secrets to source control. Use environment variables or local configuration files excluded from version control.
 
@@ -84,7 +90,6 @@ Contributions, bug reports, and feature requests are welcome. Please open issues
 ## License
 
 This project is intended to be open-source. Choose a permissive license (for example, MIT) or other license that fits your goals. The specific license file will be added to the repository.
-
 ---
 
 If you want, I can also:
