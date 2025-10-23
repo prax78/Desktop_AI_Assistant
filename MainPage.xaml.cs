@@ -20,14 +20,18 @@ namespace Desktop_Assistant
                     }
 
                     await webView2.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(@"
-    window.scrollToBottom = function () {
-        const chatWindow = document.querySelector('.chat-window');
-        if (chatWindow) {
-            chatWindow.scrollTop = chatWindow.scrollHeight;
-            console.log('Scrolled to bottom');
-        }
-    };
-");
+                            window.scrollToBottom = function () {
+                                setTimeout(() => {
+                                    const chatWindow = document.querySelector('.chat-window');
+                                    if (chatWindow) {
+                                        chatWindow.scrollTop = chatWindow.scrollHeight;
+                                        console.log('Scrolled to bottom');
+                                    }
+                                }, 100);
+                            };
+                            window.scrollReady = true;
+                        ");
+
 
                 }
             };
