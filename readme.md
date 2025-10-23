@@ -89,7 +89,7 @@ Contributions, bug reports, and feature requests are welcome. Please open issues
 
 ## License
 
-This project is intended to be open-source. Choose a permissive license (for example, MIT) or other license that fits your goals. The specific license file will be added to the repository.
+MIT
 ---
 
 
